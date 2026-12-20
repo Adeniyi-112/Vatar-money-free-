@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d16">
+  <title>Vatar | Admin Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-page">
+  <header class="site-header"><a class="brand" href="login.html"><span class="brand-mark">V</span> VATAR <span>MONEY FREE</span></a><span class="header-tag">ADMIN</span></header>
+  <main class="admin-shell">
+    <section class="login-card" id="adminLogin">
+      <p class="eyebrow">PRIVATE AREA</p>
+      <h1>Admin <span>sign in.</span></h1>
+      <p class="hero-copy">Sign in with the admin account you created in Supabase.</p>
+      <form id="adminLoginForm">
+        <label for="email">Admin email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="submit-button" id="loginButton" type="submit">Sign in <span>→</span></button>
+      </form>
+      <p id="loginMessage" class="form-message" role="status"></p>
+    </section>
+
+    <section class="login-card" id="adminPanel" hidden>
+      <div class="admin-heading">
+        <div><p class="eyebrow">VATAR CONTROL ROOM</p><h1>Submissions</h1></div>
+        <button class="admin-secondary" id="signOutButton" type="button">Sign out</button>
+      </div>
+      <p class="hero-copy">These are demo entries only. No game account credentials are collected.</p>
+      <div class="admin-toolbar"><span id="entryCount">0 entries</span><button class="admin-secondary" id="refreshButton" type="button">Refresh</button></div>
+      <p id="adminMessage" class="form-message" role="status"></p>
+      <div class="table-wrap">
+        <table class="submissions-table">
+          <thead><tr><th>Display name</th><th>Demo campaign</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="submissionsBody"><tr><td colspan="5">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+    const client = createClient(
+      "https://hgrikjzvdfpmixzqnutp.supabase.co",
+      "sb_publishable_M7ULIEMPjqpUXhDEjudRjg_8ZIbQCBW"
+    );
+    const loginPanel = document.getElementById("adminLogin");
+    const adminPanel = document.getElementById("adminPanel");
+    const loginMessage = document.getElementById("loginMessage");
+    const adminMessage = document.getElementById("adminMessage");
+    const body = document.getElementById("submissionsBody");
+
+    async function showDashboard() {
+      const { data: { session } } = await client.auth.getSession();
+      if (!session) return;
+      loginPanel.hidden = true;
+      adminPanel.hidden = false;
+      await loadSubmissions();
+    }
+
+    async function loadSubmissions() {
+      adminMessage.textContent = "Loading submissions…";
+      const { data, error } = await client
+        .from("vatar_submissions")
+        .select("id, display_name, campaign, status, created_at")
+        .order("created_at", { ascending: false });
+      if (error) {
+        adminMessage.textContent = "Could not load entries: " + error.message;
+        return;
+      }
+      document.getElementById("entryCount").textContent = data.length + (data.length === 1 ? " entry" : " entries");
+      body.replaceChildren();
+      if (!data.length) {
+        const row = body.insertRow();
+        const cell = row.insertCell();
+        cell.colSpan = 5;
+        cell.textContent = "No submissions yet.";
+      }
+      for (const item of data) {
+        const row = body.insertRow();
+        for (const value of [
+          item.display_name,
+          item.campaign,
+          new Date(item.created_at).toLocaleString()
+        ]) {
+          const cell = row.insertCell();
+          cell.textContent = value;
+        }
+        const statusCell = row.insertCell();
+        statusCell.textContent = item.status;
+        const actionCell = row.insertCell();
+        if (item.status === "Pending") {
+          const button = document.createElement("button");
+          button.className = "admin-secondary";
+          button.textContent = "Mark reviewed";
+          button.addEventListener("click", async () => {
+            button.disabled = true;
+            const { error: updateError } = await client
+              .from("vatar_submissions")
+              .update({ status: "Reviewed" })
+              .eq("id", item.id);
+            if (updateError) {
+              adminMessage.textContent = "Update failed: " + updateError.message;
+              button.disabled = false;
+            } else {
+              await loadSubmissions();
+            }
+          });
+          actionCell.append(button);
+        } else {
+          actionCell.textContent = "—";
+        }
+      }
+      adminMessage.textContent = "";
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("loginButton");
+      button.disabled = true;
+      loginMessage.textContent = "Signing in…";
+      const { error } = await client.auth.signInWithPassword({
+        email: document.getElementById("email").value.trim(),
+        password: document.getElementById("password").value
+      });
+      if (error) {
+        loginMessage.textContent = "Sign-in failed. Check your email and password.";
+        button.disabled = false;
+        return;
+      }
+      loginMessage.textContent = "";
+      await showDashboard();
+    });
+
+    document.getElementById("refreshButton").addEventListener("click", loadSubmissions);
+    document.getElementById("signOutButton").addEventListener("click", async () => {
+      await client.auth.signOut();
+      adminPanel.hidden = true;
+      loginPanel.hidden = false;
+      document.getElementById("adminLoginForm").reset();
+    });
+
+    await showDashboard();
+  </script>
+</body>
+</html>
