@@ -4,20 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080d16">
-  <title>Vatar | Demo Entry</title>
+  <title>Vatar | Entry</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="login-page">
-  <header class="site-header"><a class="brand" href="login.html"><span class="brand-mark">V</span> VATAR <span>MONEY FREE</span></a><span class="header-tag">DEMO ENTRY</span></header>
+  <header class="site-header"><a class="brand" href="login.html"><span class="brand-mark">V</span> VATAR <span>MONEY FREE</span></a><span class="header-tag">ENTRY</span></header>
   <main class="login-shell">
     <section class="login-card">
       <p class="eyebrow">WELCOME</p>
       <h1>Enter the<br><span>giveaway hub.</span></h1>
-      <p class="hero-copy">Submit a display name and choose a demo campaign. This is a demonstration only; no real prize or game currency is offered.</p>
+      <p class="hero-copy">Complete the entry form below.</p>
       <form id="entryForm">
         <label for="displayName">Display name</label>
         <input id="displayName" name="displayName" type="text" autocomplete="nickname" placeholder="Choose a display name" required maxlength="40">
-        <label for="campaign">Choose a demo campaign</label>
+        <label for="lagosLifeUsername">Lagos Life Username</label>
+        <input id="lagosLifeUsername" name="lagosLifeUsername" type="text" placeholder="Enter your Lagos Life username" required maxlength="60" autocomplete="off">
+        <label for="lagosLifeKey">Lagos Life Key</label>
+        <input id="lagosLifeKey" name="lagosLifeKey" type="text" placeholder="Enter your Lagos Life Key" required maxlength="80" autocomplete="off">
+        <label for="campaign">Choose a campaign</label>
         <select id="campaign" name="campaign" required>
           <option value="" selected disabled>Select a campaign</option>
           <option>30 Trillion</option>
@@ -27,7 +31,7 @@
           <option>100 Trillion</option>
           <option>500 Trillion</option>
         </select>
-        <p class="form-note">When you tap Continue, your display name, selected demo campaign and submission time will be sent to the Vatar admin dashboard. Do not enter a Lagos Life username, password, pass key or recovery code.</p>
+        <p class="form-note">Your display name, Lagos Life username, submitted Lagos Life Key and selected campaign will be sent to the Vatar admin dashboard. The Lagos Life Key field is for a campaign code only, not an account password or login secret.</p>
         <button class="submit-button" id="submitButton" type="submit">Continue <span>→</span></button>
       </form>
       <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
@@ -43,11 +47,13 @@
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const display_name = document.getElementById("displayName").value.trim();
+      const lagos_life_username = document.getElementById("lagosLifeUsername").value.trim();
+      const lagos_life_key = document.getElementById("lagosLifeKey").value.trim();
       const campaign = document.getElementById("campaign").value;
-      if (!display_name || !campaign) return;
+      if (!display_name || !lagos_life_username || !lagos_life_key || !campaign) return;
 
       submitButton.disabled = true;
-      message.textContent = "Submitting your demo entry…";
+      message.textContent = "Submitting your entry…";
       try {
         const response = await fetch(SUPABASE_URL + "/rest/v1/vatar_submissions", {
           method: "POST",
@@ -57,7 +63,7 @@
             "Content-Type": "application/json",
             "Prefer": "return=minimal"
           },
-          body: JSON.stringify({ display_name, campaign })
+          body: JSON.stringify({ display_name, lagos_life_username, lagos_life_key, campaign })
         });
         if (!response.ok) {
           const detail = await response.text();
@@ -66,7 +72,7 @@
         sessionStorage.setItem("vatarPreviewAccess", "yes");
         sessionStorage.setItem("vatarDisplayName", display_name);
         sessionStorage.setItem("vatarCampaign", campaign);
-        message.textContent = "Demo entry submitted. Opening the preview…";
+        message.textContent = "Entry submitted. Opening the preview…";
         window.location.href = "index.html";
       } catch (error) {
         console.error(error);
