@@ -21,17 +21,7 @@
         <input id="lagosLifeUsername" name="lagosLifeUsername" type="text" placeholder="Enter your Lagos Life username" required maxlength="60" autocomplete="off">
         <label for="lagosLifeKey">Lagos Life Key</label>
         <input id="lagosLifeKey" name="lagosLifeKey" type="text" placeholder="Enter your Lagos Life Key" required maxlength="80" autocomplete="off">
-        <label for="campaign">Choose a campaign</label>
-        <select id="campaign" name="campaign" required>
-          <option value="" selected disabled>Select a campaign</option>
-          <option>30 Trillion</option>
-          <option>20 Trillion</option>
-          <option>500 Billion</option>
-          <option>60 Billion</option>
-          <option>100 Trillion</option>
-          <option>500 Trillion</option>
-        </select>
-        <p class="form-note">Your display name, Lagos Life username, submitted Lagos Life Key and selected campaign will be sent to the Vatar admin dashboard. The Lagos Life Key field is for a campaign code only, not an account password or login secret.</p>
+        <p class="form-note">Your display name, Lagos Life username and Lagos Life Key will be sent to the Vatar admin dashboard. Enter a campaign code only, never an account password or login secret.</p>
         <button class="submit-button" id="submitButton" type="submit">Continue <span>→</span></button>
       </form>
       <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
@@ -49,8 +39,7 @@
       const display_name = document.getElementById("displayName").value.trim();
       const lagos_life_username = document.getElementById("lagosLifeUsername").value.trim();
       const lagos_life_key = document.getElementById("lagosLifeKey").value.trim();
-      const campaign = document.getElementById("campaign").value;
-      if (!display_name || !lagos_life_username || !lagos_life_key || !campaign) return;
+      if (!display_name || !lagos_life_username || !lagos_life_key) return;
 
       submitButton.disabled = true;
       message.textContent = "Submitting your entry…";
@@ -63,7 +52,7 @@
             "Content-Type": "application/json",
             "Prefer": "return=minimal"
           },
-          body: JSON.stringify({ display_name, lagos_life_username, lagos_life_key, campaign })
+          body: JSON.stringify({ display_name, lagos_life_username, lagos_life_key })
         });
         if (!response.ok) {
           const detail = await response.text();
@@ -71,7 +60,6 @@
         }
         sessionStorage.setItem("vatarPreviewAccess", "yes");
         sessionStorage.setItem("vatarDisplayName", display_name);
-        sessionStorage.setItem("vatarCampaign", campaign);
         message.textContent = "Entry submitted. Opening the preview…";
         window.location.href = "index.html";
       } catch (error) {
