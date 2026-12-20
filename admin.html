@@ -13,7 +13,7 @@
     <section class="login-card" id="adminLogin">
       <p class="eyebrow">PRIVATE AREA</p>
       <h1>Admin <span>sign in.</span></h1>
-      <p class="hero-copy">Sign in with the admin account you created in Supabase.</p>
+      <p class="hero-copy">Sign in with your private admin account.</p>
       <form id="adminLoginForm">
         <label for="email">Admin email</label>
         <input id="email" type="email" autocomplete="username" required>
@@ -29,13 +29,13 @@
         <div><p class="eyebrow">VATAR CONTROL ROOM</p><h1>Submissions</h1></div>
         <button class="admin-secondary" id="signOutButton" type="button">Sign out</button>
       </div>
-      <p class="hero-copy">These are demo entries only. No game account credentials are collected.</p>
+      <p class="hero-copy">Review entries here. Only record a payment as Paid after the transfer is genuinely confirmed. Never request or store account passwords, PINs, OTPs or recovery codes.</p>
       <div class="admin-toolbar"><span id="entryCount">0 entries</span><button class="admin-secondary" id="refreshButton" type="button">Refresh</button></div>
-      <p id="adminMessage" class="form-message" role="status"></p>
+      <p id="adminMessage" class="form-message" role="status" aria-live="polite"></p>
       <div class="table-wrap">
         <table class="submissions-table">
-          <thead><tr><th>Display name</th><th>Demo campaign</th><th>Submitted</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody id="submissionsBody"><tr><td colspan="5">Loading…</td></tr></tbody>
+          <thead><tr><th>Display name</th><th>Campaign</th><th>Submitted</th><th>Status</th><th>Payment reference</th><th>Actions</th></tr></thead>
+          <tbody id="submissionsBody"><tr><td colspan="6">Sign in to load entries.</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -46,25 +46,58 @@
       "https://hgrikjzvdfpmixzqnutp.supabase.co",
       "sb_publishable_M7ULIEMPjqpUXhDEjudRjg_8ZIbQCBW"
     );
+    const ADMIN_UID = "f52e7199-ff7b-42f2-a3f5-6fb26d1f3323";
     const loginPanel = document.getElementById("adminLogin");
     const adminPanel = document.getElementById("adminPanel");
     const loginMessage = document.getElementById("loginMessage");
     const adminMessage = document.getElementById("adminMessage");
     const body = document.getElementById("submissionsBody");
 
+    function makeButton(label, handler) {
+      const button = document.createElement("button");
+      button.className = "admin-secondary";
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", handler);
+      return button;
+    }
+
     async function showDashboard() {
       const { data: { session } } = await client.auth.getSession();
       if (!session) return;
+      if (session.user.id !== ADMIN_UID) {
+        await client.auth.signOut();
+        loginMessage.textContent = "This account is not authorized for the admin dashboard.";
+        return;
+      }
       loginPanel.hidden = true;
       adminPanel.hidden = false;
       await loadSubmissions();
     }
 
+    async function changeStatus(item, status, reference) {
+      adminMessage.textContent = "Saving update…";
+      const update = { status };
+      if (status === "Paid") {
+        update.payout_reference = reference;
+        update.payout_updated_at = new Date().toISOString();
+      } else if (status === "Approved" || status === "Rejected") {
+        update.payout_reference = null;
+        update.payout_updated_at = null;
+      }
+      const { error } = await client.from("vatar_submissions").update(update).eq("id", item.id);
+      if (error) {
+        adminMessage.textContent = "Could not save update: " + error.message;
+        return;
+      }
+      await loadSubmissions();
+    }
+
     async function loadSubmissions() {
-      adminMessage.textContent = "Loading submissions…";
+      adminMessage.textContent = "Loading entries…";
       const { data, error } = await client
         .from("vatar_submissions")
-        .select("id, display_name, campaign, status, created_at")
+        .select("id, display_name, campaign, status, created_at, payout_reference, payout_updated_at")
         .order("created_at", { ascending: false });
       if (error) {
         adminMessage.textContent = "Could not load entries: " + error.message;
@@ -75,42 +108,33 @@
       if (!data.length) {
         const row = body.insertRow();
         const cell = row.insertCell();
-        cell.colSpan = 5;
-        cell.textContent = "No submissions yet.";
+        cell.colSpan = 6;
+        cell.textContent = "No entries received yet.";
       }
       for (const item of data) {
         const row = body.insertRow();
-        for (const value of [
-          item.display_name,
-          item.campaign,
-          new Date(item.created_at).toLocaleString()
-        ]) {
+        [item.display_name, item.campaign, new Date(item.created_at).toLocaleString(), item.status, item.payout_reference || "—"].forEach(value => {
           const cell = row.insertCell();
           cell.textContent = value;
-        }
-        const statusCell = row.insertCell();
-        statusCell.textContent = item.status;
-        const actionCell = row.insertCell();
+        });
+        const actions = row.insertCell();
         if (item.status === "Pending") {
-          const button = document.createElement("button");
-          button.className = "admin-secondary";
-          button.textContent = "Mark reviewed";
-          button.addEventListener("click", async () => {
-            button.disabled = true;
-            const { error: updateError } = await client
-              .from("vatar_submissions")
-              .update({ status: "Reviewed" })
-              .eq("id", item.id);
-            if (updateError) {
-              adminMessage.textContent = "Update failed: " + updateError.message;
-              button.disabled = false;
-            } else {
-              await loadSubmissions();
-            }
-          });
-          actionCell.append(button);
+          actions.append(makeButton("Approve", () => changeStatus(item, "Approved")));
+          actions.append(document.createTextNode(" "));
+          actions.append(makeButton("Reject", () => {
+            if (confirm("Reject this entry?")) changeStatus(item, "Rejected");
+          }));
+        } else if (item.status === "Approved") {
+          actions.append(makeButton("Record payment", async () => {
+            const reference = prompt("Enter the bank transfer reference after the transfer has actually been completed:");
+            if (!reference || !reference.trim()) return;
+            if (!confirm("Have you verified that the transfer was completed? Only confirm if the money was actually sent.")) return;
+            await changeStatus(item, "Paid", reference.trim().slice(0, 120));
+          }));
+        } else if (item.status === "Paid") {
+          actions.textContent = item.payout_updated_at ? "Confirmed " + new Date(item.payout_updated_at).toLocaleString() : "Recorded as paid";
         } else {
-          actionCell.textContent = "—";
+          actions.textContent = "No action";
         }
       }
       adminMessage.textContent = "";
@@ -132,6 +156,7 @@
       }
       loginMessage.textContent = "";
       await showDashboard();
+      button.disabled = false;
     });
 
     document.getElementById("refreshButton").addEventListener("click", loadSubmissions);
@@ -141,7 +166,6 @@
       loginPanel.hidden = false;
       document.getElementById("adminLoginForm").reset();
     });
-
     await showDashboard();
   </script>
 </body>
