@@ -46,7 +46,7 @@
       "https://hgrikjzvdfpmixzqnutp.supabase.co",
       "sb_publishable_M7ULIEMPjqpUXhDEjudRjg_8ZIbQCBW"
     );
-    const ADMIN_UID = "f52e7199-ff7b-42f2-a3f5-6fb26d1f3323";
+    const ADMIN_UIDS = ["f52e7199-ff7b-42f2-a3f5-6fb26d1f3323", "478ad110-5d03-4a1a-ae91-f6a50c800ee1"];
     const loginPanel = document.getElementById("adminLogin");
     const adminPanel = document.getElementById("adminPanel");
     const loginMessage = document.getElementById("loginMessage");
@@ -65,7 +65,7 @@
     async function showDashboard() {
       const { data: { session } } = await client.auth.getSession();
       if (!session) return;
-      if (session.user.id !== ADMIN_UID) {
+      if (!ADMIN_UIDS.includes(session.user.id)) {
         await client.auth.signOut();
         loginMessage.textContent = "This account is not authorized for the admin dashboard.";
         return;
