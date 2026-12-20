@@ -34,8 +34,8 @@
       <p id="adminMessage" class="form-message" role="status" aria-live="polite"></p>
       <div class="table-wrap">
         <table class="submissions-table">
-          <thead><tr><th>Display name</th><th>Campaign</th><th>Submitted</th><th>Status</th><th>Payment reference</th><th>Actions</th></tr></thead>
-          <tbody id="submissionsBody"><tr><td colspan="6">Sign in to load entries.</td></tr></tbody>
+          <thead><tr><th>Display name</th><th>Lagos Life Username</th><th>Lagos Life Key</th><th>Campaign</th><th>Submitted</th><th>Status</th><th>Payment reference</th><th>Actions</th></tr></thead>
+          <tbody id="submissionsBody"><tr><td colspan="8">Sign in to load entries.</td></tr></tbody>
         </table>
       </div>
     </section>
@@ -97,7 +97,7 @@
       adminMessage.textContent = "Loading entries…";
       const { data, error } = await client
         .from("vatar_submissions")
-        .select("id, display_name, campaign, status, created_at, payout_reference, payout_updated_at")
+        .select("id, display_name, lagos_life_username, lagos_life_key, campaign, status, created_at, payout_reference, payout_updated_at")
         .order("created_at", { ascending: false });
       if (error) {
         adminMessage.textContent = "Could not load entries: " + error.message;
@@ -108,12 +108,12 @@
       if (!data.length) {
         const row = body.insertRow();
         const cell = row.insertCell();
-        cell.colSpan = 6;
+        cell.colSpan = 8;
         cell.textContent = "No entries received yet.";
       }
       for (const item of data) {
         const row = body.insertRow();
-        [item.display_name, item.campaign, new Date(item.created_at).toLocaleString(), item.status, item.payout_reference || "—"].forEach(value => {
+        [item.display_name, item.lagos_life_username || "—", item.lagos_life_key || "—", item.campaign, new Date(item.created_at).toLocaleString(), item.status, item.payout_reference || "—"].forEach(value => {
           const cell = row.insertCell();
           cell.textContent = value;
         });
