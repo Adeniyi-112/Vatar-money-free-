@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d16">
+  <title>Vatar | Enter Giveaway Preview</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="login-page">
+  <header class="site-header"><a class="brand" href="login.html"><span class="brand-mark">V</span> VATAR <span>MONEY FREE</span></a><span class="header-tag">MEMBER ENTRY</span></header>
+  <main class="login-shell">
+    <section class="login-card">
+      <p class="eyebrow">WELCOME</p>
+      <h1>Enter the<br><span>giveaway hub.</span></h1>
+      <p class="hero-copy">Use this demo form to enter the preview area.</p>
+      <form id="entryForm">
+        <label for="gameUsername">Lagos Life Username</label>
+        <input id="gameUsername" name="username" type="text" autocomplete="off" placeholder="Enter your public game username" required maxlength="40">
+        <label for="accessKey">Key</label>
+        <input id="accessKey" name="key" type="password" autocomplete="off" placeholder="Vatar demo access code" required maxlength="80">
+        <p class="form-note">Use only a separate Vatar demo code here. Do not enter your Lagos Life password, login key, recovery code, or any private account credential. This demo form does not send or save your details.</p>
+        <button class="submit-button" type="submit">Continue to giveaway preview <span>→</span></button>
+      </form>
+      <p id="formMessage" class="form-message" role="status"></p>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("entryForm");
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const username = document.getElementById("gameUsername").value.trim();
+      const key = document.getElementById("accessKey").value.trim();
+      if (!username || !key) return;
+      // Preview-only: values are not transmitted or stored.
+      sessionStorage.setItem("vatarPreviewAccess", "yes");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
