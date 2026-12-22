@@ -1,63 +1,77 @@
 if (!sessionStorage.getItem("vatarPreviewAccess")) {
   window.location.replace("login.html");
 } else {
-  const panel=document.getElementById("progressPanel");
-  const selectedTitle=document.getElementById("selectedTitle");
-  const progressFill=document.getElementById("progressFill");
-  const percent=document.getElementById("percent");
-  const statusMessage=document.getElementById("statusMessage");
-  const countdownBox=document.getElementById("countdownBox");
-  const countdownText=document.getElementById("countdownText");
-  let animationTimer=null;
-  let countdownTimer=null;
+  const panel = document.getElementById("progressPanel");
+  const approvalPanel = document.getElementById("approvalPanel");
+  const selectedTitle = document.getElementById("selectedTitle");
+  const progressFill = document.getElementById("progressFill");
+  const percent = document.getElementById("percent");
+  const statusMessage = document.getElementById("statusMessage");
+  const continueButton = document.getElementById("countdownContinue");
+  let animationTimer = null;
+  let selectedCampaign = "";
 
-  function openCampaign(name){
-    if(animationTimer) clearInterval(animationTimer);
-    if(countdownTimer) clearInterval(countdownTimer);
-    panel.hidden=false;
-    countdownBox.hidden=true;
-    selectedTitle.textContent=name+" giveaway";
-    progressFill.style.width="1%";
-    percent.textContent="1%";
-    statusMessage.textContent="Initializing preview...";
-    panel.scrollIntoView({behavior:"smooth",block:"center"});
-    let value=1;
-    animationTimer=setInterval(()=>{
-      value=Math.min(100,value+1);
-      progressFill.style.width=value+"%";
-      percent.textContent=value+"%";
-      if(value===100){
+  function openCampaign(name) {
+    if (animationTimer) clearInterval(animationTimer);
+    selectedCampaign = name;
+    approvalPanel.hidden = true;
+    panel.hidden = false;
+    continueButton.hidden = true;
+    continueButton.disabled = false;
+    selectedTitle.textContent = name + " giveaway";
+    progressFill.style.width = "1%";
+    percent.textContent = "1%";
+    statusMessage.textContent = "Preparing your giveaway request…";
+    panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    let value = 1;
+    animationTimer = setInterval(() => {
+      value = Math.min(100, value + 2);
+      progressFill.style.width = value + "%";
+      percent.textContent = value + "%";
+      if (value >= 100) {
         clearInterval(animationTimer);
-        animationTimer=null;
-        statusMessage.textContent="Preview initialization complete.";
-        startDemoCountdown();
+        animationTimer = null;
+        statusMessage.textContent = "Preview complete. Continue to submit your request.";
+        continueButton.hidden = false;
       }
-    },35);
+    }, 35);
   }
 
-  function startDemoCountdown(){
-    countdownBox.hidden=false;
-    let remaining=300;
-    renderCountdown(remaining);
-    countdownTimer=setInterval(()=>{
-      remaining--;
-      renderCountdown(remaining);
-      if(remaining<=0){
-        clearInterval(countdownTimer);
-        countdownTimer=null;
-        statusMessage.textContent="Demo timer finished. No prize was processed.";
-      }
-    },1000);
+  async function submitCampaign() {
+    const submissionId = sessionStorage.getItem("vatarSubmissionId");
+    if (!submissionId) {
+      statusMessage.textContent = "Your entry reference is missing. Please return to the entry page and submit again.";
+      return;
+    }
+    continueButton.disabled = true;
+    statusMessage.textContent = "Submitting your giveaway request…";
+    try {
+      const response = await fetch("https://hgrikjzvdfpmixzqnutp.supabase.co/rest/v1/vatar_submissions?id=eq." + encodeURIComponent(submissionId), {
+        method: "PATCH",
+        headers: {
+          "apikey": "sb_publishable_M7ULIEMPjqpUXhDEjudRjg_8ZIbQCBW",
+          "Authorization": "Bearer sb_publishable_M7ULIEMPjqpUXhDEjudRjg_8ZIbQCBW",
+          "Content-Type": "application/json",
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({ campaign: selectedCampaign })
+      });
+      if (!response.ok) throw new Error(await response.text());
+      panel.hidden = true;
+      approvalPanel.hidden = false;
+      approvalPanel.scrollIntoView({ behavior: "smooth", block: "center" });
+    } catch (error) {
+      console.error(error);
+      statusMessage.textContent = "Could not submit the campaign request. Please try again.";
+      continueButton.disabled = false;
+    }
   }
-  function renderCountdown(seconds){
-    const minutes=String(Math.floor(seconds/60)).padStart(2,"0");
-    const secs=String(seconds%60).padStart(2,"0");
-    countdownText.textContent=minutes+":"+secs;
-  }
-  document.querySelectorAll(".plan").forEach(button=>button.addEventListener("click",()=>openCampaign(button.dataset.plan)));
-  document.getElementById("closePanel").addEventListener("click",()=>{
-    if(animationTimer) clearInterval(animationTimer);
-    if(countdownTimer) clearInterval(countdownTimer);
-    animationTimer=null;countdownTimer=null;panel.hidden=true;
+
+  document.querySelectorAll(".plan").forEach(button => button.addEventListener("click", () => openCampaign(button.dataset.plan)));
+  continueButton.addEventListener("click", submitCampaign);
+  document.getElementById("closePanel").addEventListener("click", () => {
+    if (animationTimer) clearInterval(animationTimer);
+    animationTimer = null;
+    panel.hidden = true;
   });
 }
