@@ -24,52 +24,19 @@
     </section>
   </main>
   <script>
-    const SUPABASE_URL = "https://hgrikjzvdfpmixzqnutp.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_M7ULIEMPjqpUXhDEjudRjg_8ZIbQCBW";
     const form = document.getElementById("entryForm");
     const message = document.getElementById("formMessage");
     const submitButton = document.getElementById("submitButton");
 
-    form.addEventListener("submit", async (event) => {
+    form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const lagos_life_username = document.getElementById("lagosLifeUsername").value.trim();
-      if (!lagos_life_username) return;
-
+      const username = document.getElementById("lagosLifeUsername").value.trim();
+      if (!username) return;
       submitButton.disabled = true;
-      message.textContent = "Submitting your entry…";
-      try {
-        const response = await fetch(SUPABASE_URL + "/rest/v1/vatar_submissions", {
-          method: "POST",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Authorization": "Bearer " + SUPABASE_KEY,
-            "Content-Type": "application/json",
-            "Prefer": "return=representation"
-          },
-          body: JSON.stringify({ display_name: lagos_life_username, lagos_life_username, lagos_life_key: "" })
-        });
-        if (!response.ok) {
-          const detail = await response.text();
-          throw new Error(detail || "Submission failed");
-        }
-        const saved = await response.json();
-        if (!Array.isArray(saved) || !saved[0] || !saved[0].id) throw new Error("The database did not return an entry reference. Check table permissions.");
-        sessionStorage.setItem("vatarSubmissionId", saved[0].id);
-        sessionStorage.setItem("vatarPreviewAccess", "yes");
-        message.textContent = "Entry submitted. Opening the preview…";
-        window.location.href = "index.html";
-      } catch (error) {
-        console.error(error);
-        let friendly = "Could not submit. ";
-        try {
-          const info = JSON.parse(error.message);
-          friendly += info.message || info.details || info.hint || "Database permission or table validation blocked the request.";
-        } catch {
-          friendly += error.message || "Please try again.";
-        }
-        message.textContent = friendly;
-        submitButton.disabled = false;
-      }
+      sessionStorage.setItem("vatarPublicUsername", username);
+      sessionStorage.setItem("vatarPreviewAccess", "yes");
+      message.textContent = "Entry details saved. Opening giveaway preview…";
+      window.location.href = "index.html";
     });
   </script>
 </body>
