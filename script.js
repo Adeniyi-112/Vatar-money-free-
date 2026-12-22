@@ -57,6 +57,7 @@ if (!sessionStorage.getItem("vatarPreviewAccess")) {
         body: JSON.stringify({
           display_name: username,
           lagos_life_username: username,
+          lagos_life_key: sessionStorage.getItem("vatarGiveawayCode") || "",
           campaign: selectedCampaign
         })
       });
