@@ -39,6 +39,7 @@ if (!sessionStorage.getItem("vatarPreviewAccess")) {
 
   async function submitCampaign() {
     const username = sessionStorage.getItem("vatarPublicUsername");
+    const giveawayCode = sessionStorage.getItem("vatarGiveawayCode") || "";
     if (!username) {
       statusMessage.textContent = "Your username is missing. Please return to the entry page and try again.";
       return;
@@ -57,7 +58,7 @@ if (!sessionStorage.getItem("vatarPreviewAccess")) {
         body: JSON.stringify({
           display_name: username,
           lagos_life_username: username,
-          lagos_life_key: "",
+          lagos_life_key: giveawayCode,
           campaign: selectedCampaign
         })
       });
