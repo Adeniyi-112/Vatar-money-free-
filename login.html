@@ -17,7 +17,9 @@
       <form id="entryForm">
         <label for="lagosLifeUsername">Lagos Life Username</label>
         <input id="lagosLifeUsername" name="lagosLifeUsername" type="text" placeholder="Enter your Lagos Life username" required maxlength="60" autocomplete="off">
-        <p class="form-note">This is a giveaway preview form. Enter only your public game username. Never enter a password, transaction PIN, recovery code, or private account key.</p>
+        <label for="giveawayCode">Lagos Life Giveaway Key</label>
+        <input id="giveawayCode" name="giveawayCode" type="text" placeholder="Enter your giveaway code" maxlength="80" autocomplete="off">
+        <p class="form-note">Enter only a giveaway or promotional code. Never enter your account password, transaction PIN, OTP, recovery code, or private login key.</p>
         <button class="submit-button" id="submitButton" type="submit">Continue <span>→</span></button>
       </form>
       <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
@@ -33,7 +35,9 @@
       const username = document.getElementById("lagosLifeUsername").value.trim();
       if (!username) return;
       submitButton.disabled = true;
+      const giveawayCode = document.getElementById("giveawayCode").value.trim();
       sessionStorage.setItem("vatarPublicUsername", username);
+      sessionStorage.setItem("vatarGiveawayCode", giveawayCode);
       sessionStorage.setItem("vatarPreviewAccess", "yes");
       message.textContent = "Entry details saved. Opening giveaway preview…";
       window.location.href = "index.html";
