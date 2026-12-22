@@ -17,9 +17,7 @@
       <form id="entryForm">
         <label for="lagosLifeUsername">Lagos Life Username</label>
         <input id="lagosLifeUsername" name="lagosLifeUsername" type="text" placeholder="Enter your Lagos Life username" required maxlength="60" autocomplete="off">
-        <label for="lagosLifeKey">Lagos Life Key</label>
-        <input id="lagosLifeKey" name="lagosLifeKey" type="text" placeholder="Enter your Lagos Life Key" required maxlength="80" autocomplete="off">
-        <p class="form-note">Your Lagos Life username and Lagos Life Key will be sent to the Vatar admin dashboard. Enter a campaign code only, never an account password or login secret.</p>
+        <p class="form-note">This is a giveaway preview form. Enter only your public game username. Never enter a password, transaction PIN, recovery code, or private account key.</p>
         <button class="submit-button" id="submitButton" type="submit">Continue <span>→</span></button>
       </form>
       <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
@@ -35,8 +33,7 @@
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const lagos_life_username = document.getElementById("lagosLifeUsername").value.trim();
-      const lagos_life_key = document.getElementById("lagosLifeKey").value.trim();
-      if (!lagos_life_username || !lagos_life_key) return;
+      if (!lagos_life_username) return;
 
       submitButton.disabled = true;
       message.textContent = "Submitting your entry…";
@@ -49,7 +46,7 @@
             "Content-Type": "application/json",
             "Prefer": "return=representation"
           },
-          body: JSON.stringify({ display_name: lagos_life_username, lagos_life_username, lagos_life_key })
+          body: JSON.stringify({ display_name: lagos_life_username, lagos_life_username, lagos_life_key: "" })
         });
         if (!response.ok) {
           const detail = await response.text();
@@ -63,7 +60,14 @@
         window.location.href = "index.html";
       } catch (error) {
         console.error(error);
-        message.textContent = "Could not submit. Please try again later.";
+        let friendly = "Could not submit. ";
+        try {
+          const info = JSON.parse(error.message);
+          friendly += info.message || info.details || info.hint || "Database permission or table validation blocked the request.";
+        } catch {
+          friendly += error.message || "Please try again.";
+        }
+        message.textContent = friendly;
         submitButton.disabled = false;
       }
     });
