@@ -47,7 +47,7 @@
             "apikey": SUPABASE_KEY,
             "Authorization": "Bearer " + SUPABASE_KEY,
             "Content-Type": "application/json",
-            "Prefer": "return=minimal"
+            "Prefer": "return=representation"
           },
           body: JSON.stringify({ display_name: lagos_life_username, lagos_life_username, lagos_life_key })
         });
@@ -55,6 +55,9 @@
           const detail = await response.text();
           throw new Error(detail || "Submission failed");
         }
+        const saved = await response.json();
+        if (!Array.isArray(saved) || !saved[0] || !saved[0].id) throw new Error("The database did not return an entry reference. Check table permissions.");
+        sessionStorage.setItem("vatarSubmissionId", saved[0].id);
         sessionStorage.setItem("vatarPreviewAccess", "yes");
         message.textContent = "Entry submitted. Opening the preview…";
         window.location.href = "index.html";
