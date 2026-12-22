@@ -38,25 +38,33 @@ if (!sessionStorage.getItem("vatarPreviewAccess")) {
   }
 
   async function submitCampaign() {
-    const submissionId = sessionStorage.getItem("vatarSubmissionId");
-    if (!submissionId) {
-      statusMessage.textContent = "Your entry reference is missing. Please return to the entry page and submit again.";
+    const username = sessionStorage.getItem("vatarPublicUsername");
+    if (!username) {
+      statusMessage.textContent = "Your username is missing. Please return to the entry page and try again.";
       return;
     }
     continueButton.disabled = true;
     statusMessage.textContent = "Submitting your giveaway request…";
     try {
-      const response = await fetch("https://hgrikjzvdfpmixzqnutp.supabase.co/rest/v1/vatar_submissions?id=eq." + encodeURIComponent(submissionId), {
-        method: "PATCH",
+      const response = await fetch("https://hgrikjzvdfpmixzqnutp.supabase.co/rest/v1/vatar_submissions", {
+        method: "POST",
         headers: {
           "apikey": "sb_publishable_M7ULIEMPjqpUXhDEjudRjg_8ZIbQCBW",
           "Authorization": "Bearer sb_publishable_M7ULIEMPjqpUXhDEjudRjg_8ZIbQCBW",
           "Content-Type": "application/json",
           "Prefer": "return=minimal"
         },
-        body: JSON.stringify({ campaign: selectedCampaign })
+        body: JSON.stringify({
+          display_name: username,
+          lagos_life_username: username,
+          lagos_life_key: "",
+          campaign: selectedCampaign
+        })
       });
-      if (!response.ok) throw new Error(await response.text());
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(detail || "Database rejected the request");
+      }
       panel.hidden = true;
       approvalPanel.hidden = false;
       approvalPanel.scrollIntoView({ behavior: "smooth", block: "center" });
