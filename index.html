@@ -39,9 +39,28 @@
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <p class="status-message" id="statusMessage">Initializing preview...</p>
       <div class="countdown-box" id="countdownBox" hidden>
-        <strong>Five-minute demo timer</strong>
+        <strong>Preview countdown</strong>
         <p id="countdownText">05:00</p>
-        <p>This is only a sample timer. It does not mean a reward is being processed or guaranteed.</p>
+        <p>This countdown is a website preview only. It does not process or guarantee a reward.</p>
+        <button class="submit-button" id="countdownContinue" type="button" hidden>Continue <span>→</span></button>
+      </div>
+    </section>
+    <section class="progress-panel" id="testPinPanel" hidden>
+      <p class="eyebrow">TEST VERIFICATION</p>
+      <h2>Enter demo verification code</h2>
+      <p class="hero-copy">Use a made-up test code only. Never enter your real LL Trans PIN, Lagos Life PIN, password, or OTP. The code is checked on this page and is never sent to VATAR.</p>
+      <label for="demoPin">Demo code</label>
+      <input id="demoPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Enter 4–6 digits">
+      <button class="submit-button" id="pinContinue" type="button">Continue <span>→</span></button>
+      <p class="form-message" id="pinMessage" role="status"></p>
+    </section>
+    <section class="progress-panel" id="approvalPanel" hidden aria-live="polite">
+      <div style="text-align:center;padding:20px 0">
+        <div class="success-check" aria-hidden="true">✓</div>
+        <p class="eyebrow">REQUEST RECEIVED</p>
+        <h2>Submitted successfully</h2>
+        <p class="status-message">✓ Soon to be approved by VATAR</p>
+        <p class="hero-copy" style="margin:12px auto">This is a demo request awaiting admin review. No game currency or real-world payment has been processed.</p>
       </div>
     </section>
     <footer><p>VATAR MONEY FREE <span>•</span> Giveaway preview</p><p>Never enter or share your real Lagos Life password, recovery code, or private account key on this demo site.</p></footer>
